@@ -78,10 +78,13 @@ lazySrcset()
 
 ### HTML
 
+Just add a placeholder for the first image in the src attribute. 
+
+src = ‘data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 9"%3E%3C/svg%3E’
 ```html
 <img
         class="lazy-srcset"
-        src="/images/porsche911/porsche911-320.jpg"
+        src ='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 9"%3E%3C/svg%3E';
         data-srcset="/images/porsche911/porsche911.jpg"
         alt="Porsche 911"
 />
@@ -110,7 +113,7 @@ No manual `src`, `srcset`, or `sizes` configuration is required.
 ```html
 <img
         class="lazy-srcset"
-        src="/images/porsche911/porsche911-320.jpg"
+        src="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 9"%3E%3C/svg%3E"
         data-srcset="/images/porsche911/porsche911.jpg"
         alt="Porsche 911"
 />
@@ -246,21 +249,21 @@ Example:
 ```html
 <img
         class="lazy-srcset"
-        src="/images/porsche911/photo-320.jpg"
+        src="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 9"%3E%3C/svg%3E"
         data-srcset="/images/porsche911/photo.jpg"
         alt="photo"
 />
 
 <img
         class="lazy-srcset"
-        src="/images/banner/banner-320.jpg"
+        src="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 9"%3E%3C/svg%3E"
         data-srcset="/images/banner/banner.jpg"
         alt="banner"
 />
 
 <img
         class="lazy-srcset"
-        src="/images/hero/hero-320.avif"
+        src="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 9"%3E%3C/svg%3E"
         data-srcset="/images/hero/hero.avif"
         alt="hero"
 />
@@ -308,28 +311,30 @@ lazySrcset({
 	aspectRatio: '16 / 9',
 
 	autoSizes: true,
-	defaultSizes: '100vw'
+	defaultSizes: '100vw',
+    useResizeObserver: true
 })
 ```
 
-| Option          | Type           | Default                               | Description                                                   |
-| --------------- | -------------- | ------------------------------------- | ------------------------------------------------------------- |
-| breakpoints     | number[]       | [320,480,640,768,1024,1280,1440,1920] | Responsive image widths used for automatic srcset generation. |
-| selector        | string         | .lazy-srcset                          | CSS selector used to find images.                             |
-| root            | Element | null | null                                  | Custom IntersectionObserver root element.                     |
-| preloadScreens  | number         | 2                                     | Number of viewport heights before loading begins.             |
-| threshold       | number         | 0                                     | IntersectionObserver visibility threshold.                    |
-| loadedClass     | string         | is-loaded                             | Class applied after successful image loading.                 |
-| errorClass      | string         | is-error                              | Class applied when image loading fails.                       |
-| loadingClass    | string         | is-loading                            | Class applied while an image is loading.                      |
-| blurClass       | string         | is-blur                               | Class applied before image loading completes.                 |
-| autoInit        | boolean        | false                                 | Automatically initialize after DOMContentLoaded.              |
-| decoding        | string         | async                                 | Native image decoding strategy.                               |
-| loading         | string         | lazy                                  | Native browser loading strategy.                              |
-| setAspectRatio  | boolean        | true                                  | Apply CSS aspect-ratio automatically.                         |
-| aspectRatio     | string         | 16 / 9                                | Aspect ratio used when setAspectRatio is enabled.             |
-| autoSizes       | boolean        | true                                  | Automatically calculate the optimal sizes attribute.          |
-| defaultSizes    | string         | 100vw                                 | Fallback sizes value.                                         |
+| Option          | Type     | Default                      | Description                                                   |
+| --------------- |----------| ---------------------------- |---------------------------------------------------------------|
+| breakpoints     | number[] | [320,480,640,768,1024,1280,1440,1920] | Responsive image widths used for automatic srcset generation. |
+| selector        | string   | .lazy-srcset                 | CSS selector used to find images.                             |
+| root            | Element  | null | null                                                          | Custom IntersectionObserver root element.                     |
+| preloadScreens  | number   | 2                            | Number of viewport heights before loading begins.             |
+| threshold       | number   | 0                            | IntersectionObserver visibility threshold.                    |
+| loadedClass     | string   | is-loaded                    | Class applied after successful image loading.                 |
+| errorClass      | string   | is-error                     | Class applied when image loading fails.                       |
+| loadingClass    | string   | is-loading                   | Class applied while an image is loading.                      |
+| blurClass       | string   | is-blur                      | Class applied before image loading completes.                 |
+| autoInit        | boolean  | false                        | Automatically initialize after DOMContentLoaded.              |
+| decoding        | string   | async                        | Native image decoding strategy.                               |
+| loading         | string   | lazy                         | Native browser loading strategy.                              |
+| setAspectRatio  | boolean  | true                         | Apply CSS aspect-ratio automatically.                         |
+| aspectRatio     | string   | 16 / 9                       | Aspect ratio used when setAspectRatio is enabled.             |
+| autoSizes       | boolean  | true                         | Automatically calculate the optimal sizes attribute.          |
+| defaultSizes    | string   | 100vw                        | Fallback sizes value.                                         |
+|     useResizeObserver   | boolean  |    true                             | if the device changes the monitor size when rotated or contains containers with different widths                                                   |
 
 ---
 
@@ -372,20 +377,32 @@ Fallback behavior:
 ## CSS Example
 
 ```css
+
 .lazy-srcset {
-	opacity: 0;
-	filter: blur(10px);
-	transform: scale(1.02);
-	transition:
-		opacity 0.3s ease,
-		filter 0.3s ease,
-		transform 0.3s ease;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+
+.is-loading {
+    opacity: 1;
+    filter: blur(10px);
+    transform: scale(1.02);
+    transition: filter 0.3s ease,
+    transform 0.3s ease;
 }
 
 .lazy-srcset.is-loaded {
-	opacity: 1;
-	filter: blur(0);
-	transform: scale(1);
+    filter: blur(0);
+    transform: scale(1);
+}
+
+.lazy-srcset:first-child,
+.srcset:first-child img {
+    filter: none;
+    transform: none;
 }
 ```
 

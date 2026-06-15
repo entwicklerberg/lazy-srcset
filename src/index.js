@@ -20,7 +20,8 @@ const defaults = {
     aspectRatio: '16 / 9',
 
     autoSizes: true,
-    defaultSizes: '100vw'
+    defaultSizes: '100vw',
+    useResizeObserver: true
 }
 
 function parseImagePath(src) {
@@ -100,8 +101,10 @@ export function lazySrcset(options = {}) {
             return
         }
 
-        if (settings.autoSizes) {
-            const width = img.offsetWidth
+        const container = img.closest('.srcset') || img.parentElement
+
+        if (container) {
+            const width = container.getBoundingClientRect().width
 
             if (width > 0) {
                 img.sizes = `${Math.ceil(width)}px`
@@ -138,6 +141,36 @@ export function lazySrcset(options = {}) {
 
     images.forEach(prepareImage)
 
+    let resizeObserver = null
+
+    if (
+        settings.autoSizes &&
+        settings.useResizeObserver &&
+        'ResizeObserver' in window
+    ) {
+        resizeObserver = new ResizeObserver((entries) => {
+            for (const entry of entries) {
+                const img =
+                    entry.target.tagName === 'IMG'
+                        ? entry.target
+                        : entry.target.querySelector('img')
+
+                if (!img) continue
+
+                img.sizes = `${Math.ceil(entry.contentRect.width)}px`
+            }
+        })
+
+        images.forEach((img) => {
+            const container =
+                img.closest('.srcset') || img.parentElement
+
+            if (container) {
+                resizeObserver.observe(container)
+            }
+        })
+    }
+
     if (!('IntersectionObserver' in window)) {
         images.forEach(loadImage)
         return null
@@ -160,5 +193,8 @@ export function lazySrcset(options = {}) {
         observer.observe(img)
     })
 
-    return observer
+    return {
+        intersectionObserver: observer,
+        resizeObserver
+    }
 }
