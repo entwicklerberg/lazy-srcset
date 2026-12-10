@@ -9,11 +9,22 @@
   "description": "Automatically generates placeholders, srcset, sizes, and lazy loading to reduce image bandwidth and improve Core Web Vitals.",
   "type": "module",
   "main": "./dist/lazy-srcset.min.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./dist/lazy-srcset.min.js"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/lazy-srcset.min.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "default": "./dist/lazy-srcset.react.min.js"
+    }
   },
+  "sideEffects": false,
   "scripts": {
-    "build": "terser src/index.js -o dist/lazy-srcset.min.js -c -m"
+    "build": "node scripts/build.mjs",
+    "test": "node --test",
+    "prepublishOnly": "npm run build && npm test"
   },
   "files": [
     "dist",
@@ -36,13 +47,24 @@
     "cls",
     "lcp",
     "wordpress",
+    "react",
+    "nextjs",
     "vue",
     "nuxt",
-    "react",
     "javascript"
   ],
   "license": "MIT",
+  "peerDependencies": {
+    "react": ">=17"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
   "devDependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "terser": "^5.48.0"
   }
 }

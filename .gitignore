@@ -3,5 +3,5 @@
 
 .idea/
 node_modules/
-
 redme.txt
+*.tgz
